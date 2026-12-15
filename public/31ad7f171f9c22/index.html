@@ -73,28 +73,29 @@ li{margin-bottom:7px}
 <body>
 <main>
 <h1>How busy does a GPU rack need to be to break even on inference?</h1>
-<p class="lede">It depends mostly on the token price. The same open model, DeepSeek V3.2, sells for $2.22 per million output tokens on AWS and $0.38 on DeepInfra. At the AWS price, a rack answering live requests breaks even once 17% of its capacity is sold. At the DeepInfra price it needs 91%. Batch work at half price needs less: 12% and 68%.</p>
+<p class="lede">At today's list prices for a large open model, not very. GLM 5 costs $3.84 per million output tokens on AWS, and the newer GLM 5.2 costs $3.00 on Doubleword. At benchmark speeds, live requests break even once 10–12% of capacity is sold, and batch at half price needs 7–9%. The risk is falling prices: below about $0.90, live needs more than the 40% it normally reaches.</p>
 
 <div class="model">
 <div>
 <div class="stats" aria-live="polite">
-<div class="stat"><span><i class="sw"></i>Live breaks even at</span><b id="sL">17%</b><span id="vL"></span></div>
-<div class="stat"><span><i class="sw b"></i>Batch breaks even at</span><b id="sB">12%</b><span id="vB"></span></div>
+<div class="stat"><span><i class="sw"></i>Live breaks even at</span><b id="sL">12%</b><span id="eL"></span><span id="vL"></span></div>
+<div class="stat"><span><i class="sw b"></i>Batch breaks even at</span><b id="sB">9%</b><span id="eB"></span><span id="vB"></span></div>
 </div>
+<p id="why" style="margin-bottom:22px"></p>
 <h2 id="beT">Share of capacity you must sell to break even, by token price</h2>
 <p class="note" style="margin:0">Live means a user is waiting for the answer. Batch means results within 24 hours, at a discount. Where a line sits below its shaded band, normal use covers the cost.</p>
 <div class="fig" id="beF"><svg id="be" role="img" aria-labelledby="beT"></svg><div class="tip" id="beTip"></div></div>
 <p class="note" style="margin:8px 0 14px">Click or tap the chart to try a price.</p>
-<p id="why"></p>
+<p><strong>A tougher test:</strong> these speeds come from DeepSeek-R1, a model of similar size. When GLM 5 itself was tested on this GPU with long inputs and short answers, the results imply live break-even near 20% at 47 tokens a second per user, and near 65% at 67, at Doubleword's price.</p>
 </div>
 <form class="ctl" onsubmit="return false" aria-label="Your assumptions">
 <h2 style="margin-bottom:12px">Try your own numbers</h2>
 <div class="f"><label for="price">Price per million output tokens <output id="o_price"></output></label><input type="range" id="price" min="0" max="1000" step="1">
-<div class="seg" role="group" aria-label="Market prices"><button type="button" data-p="0.4057">DeepInfra</button><button type="button" data-p="2.22">AWS</button></div>
-<small>DeepInfra lists $0.38 but charges more for input, so it counts as $0.41 here.</small></div>
-<div class="f"><label for="cost">Full cost per GPU-hour <output id="o_cost"></output></label><input type="range" id="cost" min="2" max="8" step="0.05"></div>
-<div class="f"><label for="der">Share of benchmark speed reached <output id="o_der"></output></label><input type="range" id="der" min="30" max="100" step="5"></div>
-<div class="f"><label for="disc">Batch discount <output id="o_disc"></output></label><input type="range" id="disc" min="0" max="80" step="5"></div>
+<div class="seg" role="group" aria-label="Market prices"><button type="button" data-p="dw">Doubleword</button><button type="button" data-p="aws">AWS</button></div>
+<small id="inp"></small></div>
+<div class="f"><label for="cost">Full cost per GPU-hour <output id="o_cost"></output></label><input type="range" id="cost" min="2" max="8" step="0.05"><small>Rack, building, power and team, including a 10% return on capital.</small></div>
+<div class="f"><label for="der">Real speed compared with benchmark <output id="o_der"></output></label><input type="range" id="der" min="30" max="100" step="5"><small>Benchmarks run in ideal conditions. Real customer traffic is uneven, so the GPU makes fewer tokens. 70% means it reaches 70% of the published speed.</small></div>
+<div class="f"><label for="disc">Batch discount <output id="o_disc"></output></label><input type="range" id="disc" min="0" max="80" step="5"><small>Doubleword charges half price for 24-hour batch.</small></div>
 <div class="f"><div class="flab">Live speed per user, tokens a second</div><div class="seg" role="group" aria-label="Live speed per user"><button type="button" data-sp="live">67 or more</button><button type="button" data-sp="slow">12.5 or more</button></div></div>
 <button type="button" id="reset">Reset</button>
 </form>
@@ -112,13 +113,15 @@ li{margin-bottom:7px}
 <p><strong>Least certain inputs</strong></p>
 <ul>
 <li>Reaching 70% of benchmark speed is a judgement, not a measurement.</li>
+<li>The benchmark ran DeepSeek-R1 (671B parameters). GLM 5 is larger (744B), so it should run somewhat slower.</li>
 <li>Normal use of 20–40% for live and 70–90% for batch comes from one vendor guide. No large provider appears to publish its own.</li>
 <li>The benchmark averages 800 tokens in and 3,880 out. Work with long inputs and short answers gives a different result.</li>
 </ul>
 <p><strong>Sources</strong></p>
 <ul class="note">
 <li>Speed: DeepSeek-R1 on one GB300 rack in MLPerf Inference v6.1, as tabulated by <a href="https://diyai.io/news/nvidia-vera-rubin-nvl72-mlperf-inference-v6-1/">DIY AI</a>. The two live speeds are its interactive and server tests; batch is its offline test.</li>
-<li>Prices, read 15 December 2026: <a href="https://aws.amazon.com/bedrock/pricing/">Amazon Bedrock</a> in Stockholm, the AWS region nearest a Nordic site, at $0.74 in and $2.22 out; <a href="https://deepinfra.com/pricing">DeepInfra</a> at $0.26 in and $0.38 out. The chart prices input at a third of output, as AWS does.</li>
+<li>Prices per million tokens, read 15 December 2026: <a href="https://docs.doubleword.ai/inference-api/models">Doubleword</a>, GLM 5.2 at $0.93 in and $3.00 out, or $0.47 and $1.50 for 24-hour batch; <a href="https://aws.amazon.com/bedrock/pricing/">Amazon Bedrock</a> in Stockholm, the AWS region nearest a Nordic site, GLM 5 at $1.20 in and $3.84 out.</li>
+<li>GLM 5 test: <a href="https://inferencex.semianalysis.com/compare-per-dollar/glm-5-1-b200-vs-gb300/8k-1k">SemiAnalysis InferenceX</a>, 8,000 tokens in and 1,000 out. Its cost per million tokens was converted to speed at its own $2.31 per GPU-hour, then cut to 70%. Model sizes: <a href="https://inferencex.semianalysis.com/model/glm-5-3">InferenceX</a>.</li>
 <li>Rack price: <a href="https://www.wing.vc/content/how-much-does-an-nvidia-nvl72-cost">Wing VC</a>. Building: <a href="https://www.turnerandtownsend.com/insights/data-centre-construction-cost-index-2026-27/">Turner &amp; Townsend</a>. Electricity: <a href="https://www.nve.no/media/20261/kraftsituasjonen_2026q2.pdf">NVE</a>, southern Norway.</li>
 <li>Normal use: <a href="https://www.spheron.network/blog/batch-llm-inference-gpu-cloud/">Spheron</a>.</li>
 </ul>
@@ -130,12 +133,13 @@ li{margin-bottom:7px}
 {
 const $=id=>document.getElementById(id);
 const SPEED={live:253506/72,slow:596944/72,batch:679740/72};
-const BASE={price:2.22,cost:3.5,der:70,disc:50,sp:'live'};
-const MIX=1+800/3880/3,PMIN=.25,PMAX=4,MKT=[['DeepInfra',.4057],['AWS',2.22]],BAND={live:[.2,.4],batch:[.7,.9]};
+const PRE={dw:{n:'Doubleword',price:3,ratio:.93/3},aws:{n:'AWS',price:3.84,ratio:1.2/3.84}};
+const BASE={price:3,ratio:.93/3,cost:3.5,der:70,disc:50,sp:'live'};
+const IN_OUT=800/3880,PMIN=.25,PMAX=8,BAND={live:[.2,.4],batch:[.7,.9]};
 let st={...BASE};
 const usd=v=>'$'+v.toFixed(2),pc=v=>Math.round(v*100)+'%',bp=v=>v>1?'over 100%':pc(v),CSS=n=>`var(--${n})`;
 function calc(s){
-  const per=s.price*MIX,off=1-s.disc/100,TL=SPEED[s.sp]*3600*s.der/100/1e6,TB=SPEED.batch*3600*s.der/100/1e6;
+  const per=s.price*(1+s.ratio*IN_OUT),off=1-s.disc/100,TL=SPEED[s.sp]*3600*s.der/100/1e6,TB=SPEED.batch*3600*s.der/100/1e6;
   const RL=TL*per,RB=TB*per*off;
   return {TL,TB,pL:per,pB:per*off,RL,RB,beL:s.cost/RL,beB:s.cost/RB};
 }
@@ -148,9 +152,9 @@ function draw(){
   G={L,w};let o='';
   for(const k in BAND){const [a,b]=BAND[k];o+=`<rect x="${L}" y="${y(b)}" width="${w}" height="${y(a)-y(b)}" fill="${CSS(k)}" opacity=".12"/>`}
   for(const v of [0,.25,.5,.75,1])o+=`<line x1="${L}" x2="${L+w}" y1="${y(v)}" y2="${y(v)}" stroke="${CSS('line')}"/><text class="m" x="${L-8}" y="${y(v)+5}" text-anchor="end">${v*100}%</text>`;
-  for(const v of [.25,.5,1,2,4])o+=`<text class="m" x="${x(v)}" y="${T+h+20}" text-anchor="${v===4?'end':v===.25?'start':'middle'}">$${v}</text>`;
+  for(const v of [.25,.5,1,2,4,8])o+=`<text class="m" x="${x(v)}" y="${T+h+20}" text-anchor="${v===8?'end':v===.25?'start':'middle'}">$${v}</text>`;
   o+=`<text class="m" x="${L+w/2}" y="${H-4}" text-anchor="middle">Price per million output tokens${nar?'':', log scale'}</text>`;
-  for(const [n,p] of MKT)o+=`<line x1="${x(p)}" x2="${x(p)}" y1="${T-6}" y2="${T+h}" stroke="${CSS('mute')}" opacity=".55"/><text class="m" x="${x(p)}" y="${T-12}" text-anchor="middle">${n}</text>`;
+  for(const k in PRE){const q=x(PRE[k].price),dw=k==='dw';o+=`<line x1="${q}" x2="${q}" y1="${T-6}" y2="${T+h}" stroke="${CSS('mute')}" opacity=".55"/><text class="m" x="${q+(dw?5:-5)}" y="${T-12}" text-anchor="${dw?'end':'start'}">${PRE[k].n}</text>`}
   const path=k=>{let d='';for(let i=0;i<=160;i++){const v=PMIN*Math.pow(PMAX/PMIN,i/160),u=k/v;if(u<=1.6)d+=(d?'L':'M')+x(v).toFixed(1)+' '+y(u).toFixed(1)}return d};
   o+=`<clipPath id="cp"><rect x="${L}" y="${T}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#cp)" fill="none" stroke-width="2.5" stroke-linecap="round"><path d="${path(r.beL*st.price)}" stroke="${CSS('live')}"/><path d="${path(r.beB*st.price)}" stroke="${CSS('batch')}"/></g>`;
   const px=x(st.price);
@@ -173,18 +177,19 @@ function render(){
   const r=calc(st),q=r.RB/r.RL,x=(r.TB/r.TL).toFixed(1);
   $('sL').textContent=$('mL').textContent=bp(r.beL);$('sB').textContent=$('mB').textContent=bp(r.beB);
   $('vL').textContent=verdict(r.beL,BAND.live);$('vB').textContent=verdict(r.beB,BAND.batch);
-  const lead=q>1.02?'Why batch needs less:':q<.98?'Why batch needs more here:':'Why they are level here:';
-  const end=q>1.02?`Even at ${st.disc}% off, a full hour of batch earns ${usd(r.RB)}, against ${usd(r.RL)} for live.`:`At ${st.disc}% off, a full hour of batch earns ${usd(r.RB)}, against ${usd(r.RL)} for live.`;
-  $('why').innerHTML=`<strong>${lead}</strong> both run on the same GPU at the same ${usd(st.cost)} an hour. With nobody waiting, the GPU can work on more requests at once, so batch produces ${x} times as many tokens an hour. ${end}`;
+  $('eL').textContent=`${usd(st.cost)} cost \u00f7 ${usd(r.RL)} earned per full hour`;$('eB').textContent=`${usd(st.cost)} cost \u00f7 ${usd(r.RB)} earned per full hour`;
+  const flip=Math.round((1-r.TL/r.TB)*100);
+  $('why').innerHTML=`<strong>${q>1.005?'Why batch needs less:':q<.995?'Why batch needs more here:':'Why they are level here:'}</strong> with nobody waiting, the GPU works on more requests at once and makes ${x} times as many tokens an hour. ${q>1.005?`Even at ${st.disc}% off, a full hour of batch earns more than a full hour of live.`:q<.995?`But at ${st.disc}% off, a full hour of batch earns less than a full hour of live.`:'The discount cancels that out.'} Batch stays ahead until its discount passes ${flip}%.`;
+  $('inp').textContent=`Input is charged on top, at ${usd(st.price*st.ratio)} per million here.`;
   $('calc').tBodies[0].innerHTML=[['Tokens generated when fully sold',r.TL.toFixed(1)+'M',r.TB.toFixed(1)+'M'],['Income per million, with its input',usd(r.pL),usd(r.pB)],['Income when fully sold',usd(r.RL),usd(r.RB)],['Full cost',usd(st.cost),usd(st.cost)],['Break-even: cost ÷ income',bp(r.beL),bp(r.beB)]].map((c,i)=>`<tr${i===4?' class="key"':''}><td>${c[0]}</td><td class="n">${c[1]}</td><td class="n">${c[2]}</td></tr>`).join('');
   for(const k in OUT){$('o_'+k).textContent=OUT[k](st);const e=$(k),v=k==='price'?1000*Math.log(st.price/PMIN)/Math.log(PMAX/PMIN):st[k];if(document.activeElement!==e||Math.abs(e.value-v)>+e.step)e.value=v}
   document.querySelectorAll('[data-sp]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sp===st.sp));
-  document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',Math.abs(b.dataset.p-st.price)<.004));
+  document.querySelectorAll('[data-p]').forEach(b=>{const q=PRE[b.dataset.p];b.setAttribute('aria-pressed',q.price===st.price&&q.ratio===st.ratio)});
   draw();
 }
 const toPrice=t=>Math.round(PMIN*Math.pow(PMAX/PMIN,Math.max(0,Math.min(1,t)))*100)/100;
 for(const k in OUT)$(k).addEventListener('input',e=>{st[k]=k==='price'?toPrice(e.target.value/1000):parseFloat(e.target.value);render()});
-document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{st.price=+b.dataset.p;render()}));
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const {price,ratio}=PRE[b.dataset.p];st={...st,price,ratio};render()}));
 document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{st.sp=b.dataset.sp;render()}));
 $('reset').addEventListener('click',()=>{st={...BASE};render()});
 const at=e=>{const b=$('be').getBoundingClientRect();return {t:(e.clientX-b.left-G.L)/G.w,y:e.clientY-b.top}};
