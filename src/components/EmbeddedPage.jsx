@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
-// Shows a standalone page from public/ inside a post, at its full height.
-// `hide` is a CSS selector for the parts the post already covers.
+// Shows a standalone page from public/ inside the site, at its full height.
+// `hide` is a CSS selector for parts that only work on the page by itself.
 export default function EmbeddedPage({ src, title, hide, className }) {
   const frame = useRef(null);
   const observer = useRef(null);
@@ -19,10 +19,10 @@ export default function EmbeddedPage({ src, title, hide, className }) {
     base.target = '_blank';
     doc.head.append(style, base);
 
+    const fit = () => setHeight(Math.ceil(doc.body.getBoundingClientRect().height));
+    fit();
     observer.current?.disconnect();
-    observer.current = new win.ResizeObserver(() =>
-      setHeight(Math.ceil(doc.body.getBoundingClientRect().height)),
-    );
+    observer.current = new win.ResizeObserver(fit);
     observer.current.observe(doc.body);
   };
 

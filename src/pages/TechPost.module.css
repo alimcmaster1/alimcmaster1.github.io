@@ -1,53 +1,11 @@
-.post > * {
-  max-width: 42rem;
+.page {
+  padding-top: 4.5rem;
+  background: #fff;
 }
 
-.post h1 {
-  font-size: clamp(2.2rem, 5vw, 3.4rem);
-  margin-bottom: 1.5rem;
-}
-
-.post h2 {
-  font-size: clamp(1.45rem, 3vw, 1.8rem);
-  margin: 2.25rem 0 0.6rem;
-}
-
-.post table {
-  width: 100%;
-  margin: 0 0 1.25rem;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-
-.post th,
-.post td {
-  padding: 0.5rem 0.75rem 0.5rem 0;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-}
-
-.post th {
-  font-size: 0.88rem;
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.post ul {
-  margin: 0 0 1rem;
-  padding-left: 1.2rem;
-}
-
-.post li {
-  margin-bottom: 0.6rem;
-}
-
-.post .wide {
+.frame {
   display: block;
   width: 100%;
-  max-width: none;
-  height: 60rem;
-  margin: 1.5rem 0;
+  height: 100vh;
   border: 0;
-  box-shadow: 0 0 0 1px var(--line);
-  background: #fff;
 }

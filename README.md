@@ -22,7 +22,7 @@ npm run preview
 
 - `/` — full-bleed home
 - `/blog` — Substack posts + subscribe embed ([Strudel and occasional summits](https://aliclimbing.substack.com/))
-- `/tech` — tech blog; posts live in `src/content/tech/`
+- `/tech` — tech blog; posts are standalone pages in `public/`, listed in `src/content/tech.js`
 - `/photos` — gallery
 - `/cv` — curriculum vitae
 

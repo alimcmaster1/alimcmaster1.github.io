@@ -1,9 +1,8 @@
 import { useEffect } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
+import EmbeddedPage from '../components/EmbeddedPage';
 import { site } from '../content/site';
-import { tech, techPosts } from '../content/tech';
-import { formatDate } from '../formatDate';
-import blog from './Blog.module.css';
+import { techPosts } from '../content/tech';
 import styles from './TechPost.module.css';
 
 export default function TechPost() {
@@ -21,17 +20,14 @@ export default function TechPost() {
 
   if (!post) return <Navigate to="/tech" replace />;
 
-  const { Body } = post;
   return (
-    <article className={`${blog.page} ${styles.post}`}>
-      <header>
-        <p className={blog.meta}>
-          <Link to="/tech">{tech.title}</Link>
-          <time dateTime={post.date}>{formatDate(post.date)}</time>
-        </p>
-        <h1>{post.title}</h1>
-      </header>
-      <Body />
-    </article>
+    <div className={styles.page}>
+      <EmbeddedPage
+        src={post.src}
+        title={post.title}
+        hide=".mini"
+        className={styles.frame}
+      />
+    </div>
   );
 }

@@ -20,7 +20,6 @@ export default function Tech() {
                 <time dateTime={post.date}>{formatDate(post.date)}</time>
               </div>
               <h2>{post.title}</h2>
-              <p>{post.excerpt}</p>
             </div>
           </Link>
         ))}
