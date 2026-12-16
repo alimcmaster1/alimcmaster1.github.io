@@ -5,6 +5,7 @@ import styles from './SiteHeader.module.css';
 
 const links = [
   { to: '/blog', label: 'Blog' },
+  { to: '/tech', label: 'Tech blog' },
   { to: '/photos', label: 'Photos' },
   { to: '/cv', label: 'CV' },
 ];

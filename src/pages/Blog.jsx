@@ -1,13 +1,6 @@
 import { posts, substack } from '../content/posts';
+import { formatDate } from '../formatDate';
 import styles from './Blog.module.css';
-
-function formatDate(value) {
-  return new Date(value).toLocaleDateString('en-GB', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
-}
 
 export default function Blog() {
   return (
