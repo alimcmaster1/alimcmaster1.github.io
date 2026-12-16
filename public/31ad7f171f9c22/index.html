@@ -15,8 +15,9 @@
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-main{max-width:1160px;margin:0 auto;padding:clamp(24px,3.6vw,48px) max(4vw,16px)}
-h1{font-size:clamp(30px,4.2vw,46px);line-height:1.06;letter-spacing:-.022em;font-weight:700;margin:0 0 14px;max-width:22ch;text-wrap:balance}
+main{--pad:max(4vw,16px);max-width:calc(1160px + 2*var(--pad));margin:0 auto;padding:clamp(24px,3.6vw,48px) var(--pad)}
+.top{container-type:inline-size}
+h1{font-size:max(30px,calc(100cqw / 29));line-height:1.08;letter-spacing:-.022em;font-weight:700;margin:0 0 14px;text-wrap:balance}
 h2{font-size:17px;line-height:1.3;font-weight:700;margin:0 0 4px}
 p{margin:0 0 12px;max-width:68ch}
 a{color:inherit;text-underline-offset:2px}
@@ -38,6 +39,12 @@ svg text.h{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:
 .tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.14);padding:8px 10px;font-size:14px;line-height:1.4;opacity:0;white-space:nowrap;z-index:3}
 .tip i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px;background:var(--live)}
 .tip i.b{background:var(--batch)}
+.q{position:relative;flex:none;width:22px;height:22px;min-height:0;padding:0;margin-left:7px;border-radius:50%;border:1px solid var(--mute);background:transparent;color:var(--ink);font-size:13px;line-height:1;vertical-align:1px}
+.q::after{content:"";position:absolute;inset:-11px}
+.q[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.num{display:flex;align-items:center}
+.pop{position:absolute;z-index:6;width:min(340px,calc(100vw - 32px));background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.18);padding:12px 14px;font-size:15px;line-height:1.45}
+.pop p{margin:0 0 8px}.pop p:last-child{margin:0}
 .ctl{background:var(--panel);padding:18px;border-radius:6px}
 .f{margin:0 0 14px}
 .f label,.flab{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:600;line-height:1.3}
@@ -72,16 +79,15 @@ li{margin-bottom:7px}
 </head>
 <body>
 <main>
-<h1>How busy does a GPU rack need to be to break even on inference?</h1>
+<div class="top"><h1>How busy does a GPU rack need to be to break even on inference?</h1></div>
 <p class="lede">At today's list prices for a large open model, not very. GLM 5 costs $3.84 per million output tokens on AWS, and the newer GLM 5.2 costs $3.00 on Doubleword. At benchmark speeds, live requests break even once 10–12% of capacity is sold, and batch at half price needs 7–9%. The risk is falling prices: below about $0.90, live needs more than the 40% it normally reaches.</p>
 
 <div class="model">
 <div>
 <div class="stats" aria-live="polite">
 <div class="stat"><span><i class="sw"></i>Live breaks even at</span><b id="sL">12%</b><span id="eL"></span><span id="vL"></span></div>
-<div class="stat"><span><i class="sw b"></i>Batch breaks even at</span><b id="sB">9%</b><span id="eB"></span><span id="vB"></span></div>
+<div class="stat"><span><i class="sw b"></i>Batch breaks even at</span><div class="num"><b id="sB">9%</b><button type="button" class="q" id="qB" aria-label="Why batch breaks even at this level" aria-expanded="false">?</button></div><span id="eB"></span><span id="vB"></span></div>
 </div>
-<p id="why" style="margin-bottom:22px"></p>
 <h2 id="beT">Share of capacity you must sell to break even, by token price</h2>
 <p class="note" style="margin:0">Live means a user is waiting for the answer. Batch means results within 24 hours, at a discount. Where a line sits below its shaded band, normal use covers the cost.</p>
 <div class="fig" id="beF"><svg id="be" role="img" aria-labelledby="beT"></svg><div class="tip" id="beTip"></div></div>
@@ -96,7 +102,7 @@ li{margin-bottom:7px}
 <div class="f"><label for="cost">Full cost per GPU-hour <output id="o_cost"></output></label><input type="range" id="cost" min="2" max="8" step="0.05"><small>Rack, building, power and team, including a 10% return on capital.</small></div>
 <div class="f"><label for="der">Real speed compared with benchmark <output id="o_der"></output></label><input type="range" id="der" min="30" max="100" step="5"><small>Benchmarks run in ideal conditions. Real customer traffic is uneven, so the GPU makes fewer tokens. 70% means it reaches 70% of the published speed.</small></div>
 <div class="f"><label for="disc">Batch discount <output id="o_disc"></output></label><input type="range" id="disc" min="0" max="80" step="5"><small>Doubleword charges half price for 24-hour batch.</small></div>
-<div class="f"><div class="flab">Live speed per user, tokens a second</div><div class="seg" role="group" aria-label="Live speed per user"><button type="button" data-sp="live">67 or more</button><button type="button" data-sp="slow">12.5 or more</button></div></div>
+<div class="f"><div class="flab">Live speed per user, tokens a second<button type="button" class="q" id="qS" aria-label="What live speed means" aria-expanded="false">?</button></div><div class="seg" role="group" aria-label="Live speed per user"><button type="button" data-sp="live">67 or more</button><button type="button" data-sp="slow">12.5 or more</button></div></div>
 <button type="button" id="reset">Reset</button>
 </form>
 <div class="mini" aria-hidden="true"><span><i class="sw"></i>Live <b id="mL"></b></span><span><i class="sw b"></i>Batch <b id="mB"></b></span></div>
@@ -129,6 +135,7 @@ li{margin-bottom:7px}
 </div>
 </details>
 </main>
+<div class="pop" id="pop" role="tooltip" hidden></div>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -136,7 +143,15 @@ const SPEED={live:253506/72,slow:596944/72,batch:679740/72};
 const PRE={dw:{n:'Doubleword',price:3,ratio:.93/3},aws:{n:'AWS',price:3.84,ratio:1.2/3.84}};
 const BASE={price:3,ratio:.93/3,cost:3.5,der:70,disc:50,sp:'live'};
 const IN_OUT=800/3880,PMIN=.25,PMAX=8,BAND={live:[.2,.4],batch:[.7,.9]};
-let st={...BASE};
+let st={...BASE},why='',tipOn=null,pinned=false;
+const n0=v=>Math.round(v).toLocaleString('en-US');
+const TIP={qB:()=>why,qS:()=>`<p><strong>How fast each user's answer must appear</strong></p><p>The faster it has to be, the fewer requests can share each read of the model from memory, so the GPU makes fewer tokens in total.</p><p>In the benchmark, one GPU makes <b>${n0(SPEED.live)}</b> tokens a second when each user gets 67 or more, <b>${n0(SPEED.slow)}</b> at 12.5 or more, and <b>${n0(SPEED.batch)}</b> in batch, where there is no speed limit.</p>`};
+function hideTip(){if(tipOn){tipOn.setAttribute('aria-expanded','false');tipOn.removeAttribute('aria-describedby')}tipOn=null;pinned=false;$('pop').hidden=true}
+function showTip(b){if(tipOn&&tipOn!==b)hideTip();tipOn=b;b.setAttribute('aria-expanded','true');b.setAttribute('aria-describedby','pop');
+  const t=$('pop');t.innerHTML=TIP[b.id]();t.hidden=false;
+  const c=b.getBoundingClientRect(),W=document.documentElement.clientWidth,w=t.offsetWidth,h=t.offsetHeight;
+  const below=c.bottom+10+h<=innerHeight||c.top-10-h<0;
+  t.style.left=Math.max(16,Math.min(W-w-16,c.left+c.width/2-w/2))+scrollX+'px';t.style.top=(below?c.bottom+10:c.top-10-h)+scrollY+'px'}
 const usd=v=>'$'+v.toFixed(2),pc=v=>Math.round(v*100)+'%',bp=v=>v>1?'over 100%':pc(v),CSS=n=>`var(--${n})`;
 function calc(s){
   const per=s.price*(1+s.ratio*IN_OUT),off=1-s.disc/100,TL=SPEED[s.sp]*3600*s.der/100/1e6,TB=SPEED.batch*3600*s.der/100/1e6;
@@ -179,7 +194,8 @@ function render(){
   $('vL').textContent=verdict(r.beL,BAND.live);$('vB').textContent=verdict(r.beB,BAND.batch);
   $('eL').textContent=`${usd(st.cost)} cost \u00f7 ${usd(r.RL)} earned per full hour`;$('eB').textContent=`${usd(st.cost)} cost \u00f7 ${usd(r.RB)} earned per full hour`;
   const flip=Math.round((1-r.TL/r.TB)*100);
-  $('why').innerHTML=`<strong>${q>1.005?'Why batch needs less:':q<.995?'Why batch needs more here:':'Why they are level here:'}</strong> with nobody waiting, the GPU works on more requests at once and makes ${x} times as many tokens an hour. ${q>1.005?`Even at ${st.disc}% off, a full hour of batch earns more than a full hour of live.`:q<.995?`But at ${st.disc}% off, a full hour of batch earns less than a full hour of live.`:'The discount cancels that out.'} Batch stays ahead until its discount passes ${flip}%.`;
+  why=`<p><strong>${q>1.005?'Why batch needs less':q<.995?'Why batch needs more here':'Why they are level here'}</strong></p><p>To write each token, the GPU has to read the model from its memory. That read is usually the slow part, but requests handled together share it.</p><p>Live has to keep every answer fast, which limits how many requests can share. Batch has nobody waiting, so more can share, and the GPU makes <b>${x} times</b> as many tokens an hour.</p><p>${q>1.005?`Even at ${st.disc}% off, a full hour of batch earns more than a full hour of live.`:q<.995?`But at ${st.disc}% off, a full hour of batch earns less than a full hour of live.`:'The discount cancels that out.'} Batch stays ahead until its discount passes ${flip}%.</p>`;
+  if(tipOn)$('pop').innerHTML=TIP[tipOn.id]();
   $('inp').textContent=`Input is charged on top, at ${usd(st.price*st.ratio)} per million here.`;
   $('calc').tBodies[0].innerHTML=[['Tokens generated when fully sold',r.TL.toFixed(1)+'M',r.TB.toFixed(1)+'M'],['Income per million, with its input',usd(r.pL),usd(r.pB)],['Income when fully sold',usd(r.RL),usd(r.RB)],['Full cost',usd(st.cost),usd(st.cost)],['Break-even: cost ÷ income',bp(r.beL),bp(r.beB)]].map((c,i)=>`<tr${i===4?' class="key"':''}><td>${c[0]}</td><td class="n">${c[1]}</td><td class="n">${c[2]}</td></tr>`).join('');
   for(const k in OUT){$('o_'+k).textContent=OUT[k](st);const e=$(k),v=k==='price'?1000*Math.log(st.price/PMIN)/Math.log(PMAX/PMIN):st[k];if(document.activeElement!==e||Math.abs(e.value-v)>+e.step)e.value=v}
@@ -191,6 +207,15 @@ const toPrice=t=>Math.round(PMIN*Math.pow(PMAX/PMIN,Math.max(0,Math.min(1,t)))*1
 for(const k in OUT)$(k).addEventListener('input',e=>{st[k]=k==='price'?toPrice(e.target.value/1000):parseFloat(e.target.value);render()});
 document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const {price,ratio}=PRE[b.dataset.p];st={...st,price,ratio};render()}));
 document.querySelectorAll('[data-sp]').forEach(b=>b.addEventListener('click',()=>{st.sp=b.dataset.sp;render()}));
+for(const id in TIP){const b=$(id);
+  b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!pinned)showTip(b)});
+  b.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'&&!pinned)hideTip()});
+  b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))showTip(b)});
+  b.addEventListener('blur',hideTip);
+  b.addEventListener('click',()=>{if(tipOn===b&&pinned)hideTip();else{showTip(b);pinned=true}})}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()});
+document.addEventListener('pointerdown',e=>{if(tipOn&&!tipOn.contains(e.target)&&!$('pop').contains(e.target))hideTip()});
+let vw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==vw){vw=innerWidth;hideTip()}});
 $('reset').addEventListener('click',()=>{st={...BASE};render()});
 const at=e=>{const b=$('be').getBoundingClientRect();return {t:(e.clientX-b.left-G.L)/G.w,y:e.clientY-b.top}};
 const hide=()=>{$('beTip').style.opacity=0;const x=$('xh');if(x)x.setAttribute('visibility','hidden')};
