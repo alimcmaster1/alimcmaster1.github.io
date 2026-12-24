@@ -7,6 +7,7 @@ import Tech from './pages/Tech';
 import TechPost from './pages/TechPost';
 import Photos from './pages/Photos';
 import CV from './pages/CV';
+import Climbing from './pages/Climbing';
 import styles from './App.module.css';
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
           <Route path="/tech/:slug" element={<TechPost />} />
           <Route path="/photos" element={<Photos />} />
           <Route path="/cv" element={<CV />} />
+          <Route path="/climbing" element={<Climbing />} />
         </Routes>
       </main>
       <SiteFooter />

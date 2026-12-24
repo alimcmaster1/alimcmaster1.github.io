@@ -23,6 +23,7 @@ export default function SiteFooter() {
             Substack
           </a>
           <Link to="/cv">CV</Link>
+          <Link to="/climbing">Climbing (private)</Link>
         </div>
       </div>
     </footer>
