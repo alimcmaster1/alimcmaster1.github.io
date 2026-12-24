@@ -65,7 +65,7 @@ function Gate({ onUnlock }) {
   return (
     <div className={styles.page}>
       <form className={styles.gate} onSubmit={submit}>
-        <p className={styles.kicker}>Private</p>
+        <p className={styles.kicker}>Photos · private</p>
         <h1>Climbing</h1>
         <p className={styles.lede}>
           Photos from the hills, kept for friends and rope partners. Enter the
@@ -155,7 +155,7 @@ export default function Climbing() {
   return (
     <div className={styles.page}>
       <header className={styles.hero}>
-        <p className={styles.kicker}>Private · {total} photos</p>
+        <p className={styles.kicker}>Photos · private · {total} photos</p>
         <h1>Climbing</h1>
         <p className={styles.lede}>
           {index.places.length} albums by place, each in date order. Tap any photo

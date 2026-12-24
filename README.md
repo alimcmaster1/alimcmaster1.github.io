@@ -23,15 +23,14 @@ npm run preview
 - `/` — full-bleed home
 - `/blog` — Substack posts + subscribe embed ([Strudel and occasional summits](https://aliclimbing.substack.com/))
 - `/tech` — tech blog; posts are standalone pages in `public/`, listed in `src/content/tech.js`
-- `/photos` — gallery
+- `/photos` — private, password-protected climbing gallery, in albums by place
 - `/cv` — curriculum vitae
-- `/climbing` — private, password-protected climbing gallery (linked from the footer)
 
 Content lives in `src/content/`. Replace images in `src/assets/photos/`.
 
-## Private climbing gallery
+## Private photo gallery
 
-This repo is public, so the photos behind `/climbing` are committed only as
+This repo is public, so the photos behind `/photos` are committed only as
 AES-256-GCM ciphertext in `public/climbing-vault/`. The browser derives the key
 from the password (PBKDF2) and decrypts in place; nothing is readable without it.
 

@@ -5,7 +5,6 @@ import Home from './pages/Home';
 import Blog from './pages/Blog';
 import Tech from './pages/Tech';
 import TechPost from './pages/TechPost';
-import Photos from './pages/Photos';
 import CV from './pages/CV';
 import Climbing from './pages/Climbing';
 import styles from './App.module.css';
@@ -21,9 +20,9 @@ export default function App() {
           <Route path="/blog/:slug" element={<Navigate to="/blog" replace />} />
           <Route path="/tech" element={<Tech />} />
           <Route path="/tech/:slug" element={<TechPost />} />
-          <Route path="/photos" element={<Photos />} />
+          <Route path="/photos" element={<Climbing />} />
           <Route path="/cv" element={<CV />} />
-          <Route path="/climbing" element={<Climbing />} />
+          <Route path="/climbing" element={<Navigate to="/photos" replace />} />
         </Routes>
       </main>
       <SiteFooter />
