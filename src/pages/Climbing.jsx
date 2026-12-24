@@ -158,12 +158,13 @@ export default function Climbing() {
         <p className={styles.kicker}>Private · {total} photos</p>
         <h1>Climbing</h1>
         <p className={styles.lede}>
-          {index.places.length} places, from Scottish gullies to alpine ridges.
+          {index.places.length} albums by place, each in date order. Tap any photo
+          to see it full size.
         </p>
         <nav className={styles.places} aria-label="Places">
           {index.places.map((place) => (
             <a key={place.id} href={`#${place.id}`}>
-              {place.name}
+              {place.name} <span>{place.photos.length}</span>
             </a>
           ))}
           <button type="button" onClick={lockUp}>
@@ -191,6 +192,7 @@ export default function Climbing() {
                 aria-label={`${place.name}, photo ${i + 1} of ${place.photos.length}`}
               >
                 <VaultImage vaultKey={key} name={`${photo.id}-s`} alt="" lazy />
+                <span className={styles.date}>{photo.when}</span>
               </button>
             ))}
           </div>
