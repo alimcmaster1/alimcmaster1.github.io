@@ -1,14 +1,12 @@
 import { Link } from 'react-router-dom';
 import { site } from '../content/site';
 import { posts, substack } from '../content/posts';
-import { photos } from '../content/photos';
 import hero from '../assets/photos/hero.jpg';
 import portrait from '../assets/photos/portrait.png';
 import styles from './Home.module.css';
 
 export default function Home() {
   const featured = posts.slice(0, 3);
-  const strip = photos.filter((p) => p.id !== 'portrait').slice(0, 4);
 
   return (
     <>
@@ -102,23 +100,6 @@ export default function Home() {
           <Link className={styles.btnDark} to="/blog">
             Blog &amp; subscribe
           </Link>
-        </div>
-      </section>
-
-      <section className={styles.section}>
-        <div className={styles.sectionHead}>
-          <div>
-            <p className={styles.kicker}>Photographs</p>
-            <h2>Selected frames</h2>
-          </div>
-          <Link to="/photos">Open gallery</Link>
-        </div>
-        <div className={styles.photoStrip}>
-          {strip.map((photo) => (
-            <Link key={photo.id} to="/photos" aria-label={photo.title}>
-              <img src={photo.src} alt={photo.title} loading="lazy" />
-            </Link>
-          ))}
         </div>
       </section>
     </>

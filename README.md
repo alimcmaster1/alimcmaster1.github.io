@@ -26,7 +26,7 @@ npm run preview
 - `/photos` — private, password-protected climbing gallery, in albums by place
 - `/cv` — curriculum vitae
 
-Content lives in `src/content/`. Replace images in `src/assets/photos/`.
+Content lives in `src/content/`.
 
 ## Private photo gallery
 
